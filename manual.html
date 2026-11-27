@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Guide — Duty VAT Calculator - EU</title>
+  <style>
+    :root {
+      --bg: #F0F3FA;
+      --card: #FFFFFF;
+      --card2: #F6F8FD;
+      --border: #DAE0EE;
+      --fg: #141A2E;
+      --muted: #56648A;
+      --faint: #8F9AB8;
+      --accent: #4263EB;
+      --accent-hi: #3451C9;
+      --accent-soft: #E6ECFF;
+      --good: #0F9D63;
+      --good-soft: #DDF5EA;
+      --warn: #B26B00;
+      --warn-soft: #FFF1D2;
+      --bad: #D93A54;
+      --bad-soft: #FDE4E8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.6;
+      padding: 28px 18px 56px;
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+    .brand h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+    .brand p { font-size: 13px; color: var(--muted); }
+    .top-links { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--fg);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn:hover { background: var(--card2); border-color: var(--accent); }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover { background: var(--accent-hi); border-color: var(--accent-hi); }
+
+    /* Sticky Section Nav */
+    .nav {
+      position: sticky;
+      top: 10px;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 18px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      box-shadow: 0 4px 14px rgba(20, 26, 46, 0.05);
+    }
+    .nav a {
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 6px 11px;
+      border-radius: 8px;
+    }
+    .nav a:hover { background: var(--accent-soft); color: var(--accent); }
+
+    /* Cards & Typography */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px 28px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 16px rgba(20, 26, 46, 0.03);
+      scroll-margin-top: 76px;
+    }
+    h2 {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      padding-left: 10px;
+      border-left: 3.5px solid var(--accent);
+    }
+    h3 {
+      font-size: 14.5px;
+      font-weight: 700;
+      margin: 16px 0 6px;
+      color: var(--fg);
+    }
+    p, li { font-size: 14px; color: var(--fg); }
+    p + p { margin-top: 8px; }
+    ul, ol { margin: 8px 0 0 20px; }
+    li { margin-bottom: 6px; }
+    .muted { color: var(--muted); font-size: 13.5px; }
+
+    /* Callouts & Formulas */
+    .callout {
+      background: var(--accent-soft);
+      border-radius: 10px;
+      padding: 13px 16px;
+      margin: 12px 0;
+      font-size: 13.5px;
+    }
+    .callout-warn {
+      background: var(--warn-soft);
+      color: var(--fg);
+      border-left: 3px solid var(--warn);
+    }
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .formula-box {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .formula-box .label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .formula-box code {
+      display: block;
+      font-family: Consolas, "Cascadia Mono", monospace;
+      font-size: 13px;
+      font-weight: 700;
+      margin: 6px 0;
+      color: var(--fg);
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      background: var(--card2);
+    }
+    tr:last-child td { border-bottom: none; }
+    .num { text-align: right; font-family: Consolas, monospace; white-space: nowrap; }
+
+    /* Tags */
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .tag-add { background: var(--good-soft); color: var(--good); }
+    .tag-ded { background: var(--bad-soft); color: var(--bad); }
+    .tag-in { background: var(--accent-soft); color: var(--accent); }
+    .tag-vat { background: var(--warn-soft); color: var(--warn); }
+
+    /* Worked Examples */
+    .ex-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .ex-card {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .ex-card h3 { margin-top: 0; color: var(--accent); }
+
+    /* Code / CSV Block */
+    pre {
+      background: #141A2E;
+      color: #EAEEFB;
+      border-radius: 10px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: Consolas, "Cascadia Mono", monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      margin: 10px 0;
+    }
+    .csv-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 8px;
+    }
+    #copyMsg {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--good);
+    }
+
+    /* Feature Grid */
+    .feat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .feat {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .feat h3 { margin: 0 0 4px; font-size: 14px; }
+    .feat p { font-size: 13px; color: var(--muted); }
+
+    /* Screenshots */
+    .shot-box {
+      margin-top: 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--card2);
+    }
+    .shot-box img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .shot-cap {
+      padding: 8px 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    .footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 640px) {
+      .card { padding: 18px; }
+      .nav { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Header -->
+    <div class="topbar">
+      <div class="brand">
+        <div class="badge">&euro;</div>
+        <div>
+          <h1>Duty VAT Calculator - EU</h1>
+          <p>Official User Guide &middot; Version 1.4 &middot; Union Customs Code &amp; Directive 2006/112/EC</p>
+        </div>
+      </div>
+      <div class="top-links">
+        <a class="btn" href="privacy.html">Privacy Policy</a>
+        <a class="btn btn-primary" href="https://apps.microsoft.com/detail/9NPC2S19NWP3" target="_blank" rel="noopener">Microsoft Store &#8599;</a>
+      </div>
+    </div>
+
+    <!-- Quick Jump Navigation -->
+    <nav class="nav" aria-label="Guide sections">
+      <a href="#quickstart">Quick Start</a>
+      <a href="#formulas">How It Calculates</a>
+      <a href="#incoterms">Incoterms 2020</a>
+      <a href="#multi-item">Multi-Item &amp; CSV</a>
+      <a href="#tools">Compliance Tools</a>
+      <a href="#faq">FAQ &amp; Support</a>
+    </nav>
+
+    <!-- 1. Quick Start -->
+    <section class="card" id="quickstart">
+      <h2>1. Quick Start (5 Steps)</h2>
+      <ol>
+        <li><strong>Set Shipment Terms:</strong> Choose your <em>Incoterm</em>, <em>EU Destination Country</em> (auto-fills standard import VAT %), <em>Country of Origin</em>, and <em>Import VAT treatment</em>.</li>
+        <li><strong>Enter Quantities (Optional):</strong> Fill in Containers, Pallets, Gross kg, Net kg, CBM, or Units if any cost line is billed per container/weight/unit or if you want landed cost per unit/kg.</li>
+        <li><strong>Enter Value &amp; Costs:</strong> Type your <em>Invoice goods value</em> and relevant freight/insurance/inland costs. Each line supports its own currency and basis (<em>Per Shipment</em>, <em>Per Container</em>, <em>% of Invoice</em>, etc.).</li>
+        <li><strong>Sync Official Exchange Rates:</strong> Click <strong>Live Data</strong> in the <em>Exchange rates</em> card to load the official ECB penultimate-Wednesday monthly customs rates, or type your own rate manually.</li>
+        <li><strong>Select HS Code &amp; Export:</strong> Type an HS code (e.g. <code>6109</code>) or keyword (e.g. <code>laptop</code>), click <strong>Live rates</strong> for EU TARIC data if needed, and export the calculation as <strong>PDF</strong>, <strong>CSV/TXT</strong>, or <strong>Copy summary</strong>.</li>
+      </ol>
+
+      <!-- Optional Screenshot: Upload images/main.png to your repo to display automatically -->
+      <div class="shot-box" id="shot-main" style="display:none;">
+        <img src="images/main.png" alt="Duty VAT Calculator - EU main screen"
+             onload="document.getElementById('shot-main').style.display='block';"
+             onerror="document.getElementById('shot-main').style.display='none';" />
+        <div class="shot-cap">Main Calculator Workspace — KPI ribbon, Shipment Terms, Value &amp; Costs, and Calculation Worksheet.</div>
+      </div>
+    </section>
+
+    <!-- 2. How It Calculates -->
+    <section class="card" id="formulas">
+      <h2>2. How It Calculates (EU Legal Basis)</h2>
+      <p class="muted">Every line in the Calculation Worksheet is numbered (A1, A2, B1, C1&hellip;) so you can cross-check it directly against a customs declaration or broker invoice.</p>
+
+      <div class="formula-grid">
+        <div class="formula-box">
+          <div class="label">A &middot; Customs Value (Duty Base)</div>
+          <code>Invoice (EUR) + Additions &minus; Deductions</code>
+          <p class="muted">Follows UCC Reg. (EU) 952/2013 Art. 70&ndash;72 (CIF EU border basis). Foreign amounts divide by the customs rate (1 EUR = x foreign).</p>
+        </div>
+        <div class="formula-box">
+          <div class="label">B &middot; Duties &amp; Levies</div>
+          <code>(Duty Base &times; Duty %) + (Duty Base &times; ADD %) + Specific + Excise</code>
+          <p class="muted">Preferential duty replaces normal duty only when switched on with valid proof of origin. Low-value parcels (&le; &euro;150) apply the flat &euro;3/line rule.</p>
+        </div>
+        <div class="formula-box">
+          <div class="label">C &middot; Import VAT Base &amp; VAT</div>
+          <code>(Duty Base + Total Duties + Inland EU Costs) &times; VAT %</code>
+          <p class="muted">Follows Directive 2006/112/EC Art. 85&ndash;86. Inland EU transport and local clearance are excluded from duty but included in the VAT base.</p>
+        </div>
+        <div class="formula-box">
+          <div class="label">D &middot; Payable &amp; Landed Cost</div>
+          <code>Payable Now = Duties + Import VAT (if Standard)</code>
+          <p class="muted">Under Postponed VAT Accounting (PVA), CP 42, or IOSS, import VAT is not paid upfront at the border. Net landed cost excludes recoverable VAT.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Incoterms 2020 -->
+    <section class="card" id="incoterms">
+      <h2>3. Incoterms&reg; 2020 Rules &amp; Worked Examples</h2>
+      <p class="muted">The calculator automatically hides irrelevant cost lines and applies the right <span class="tag tag-add">ADD</span>, <span class="tag tag-ded">DEDUCT</span>, <span class="tag tag-vat">VAT ONLY</span>, or <span class="tag tag-in">IN PRICE</span> rule for your chosen Incoterm.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Incoterm</th>
+              <th>Already in Invoice Price</th>
+              <th>Added to Customs Value</th>
+              <th>Deducted from Price</th>
+              <th>VAT Base Only</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>EXW</strong></td>
+              <td>Goods only</td>
+              <td><span class="tag tag-add">Origin, Freight, Insurance, EU Port</span></td>
+              <td>&mdash;</td>
+              <td><span class="tag tag-vat">Inland EU, Clearance</span></td>
+            </tr>
+            <tr>
+              <td><strong>FCA / FAS / FOB</strong></td>
+              <td><span class="tag tag-in">Origin</span></td>
+              <td><span class="tag tag-add">Freight, Insurance, EU Port</span></td>
+              <td>&mdash;</td>
+              <td><span class="tag tag-vat">Inland EU, Clearance</span></td>
+            </tr>
+            <tr>
+              <td><strong>CFR</strong></td>
+              <td><span class="tag tag-in">Origin, Freight</span></td>
+              <td><span class="tag tag-add">Insurance, EU Port</span></td>
+              <td>&mdash;</td>
+              <td><span class="tag tag-vat">Inland EU, Clearance</span></td>
+            </tr>
+            <tr>
+              <td><strong>CIF</strong></td>
+              <td><span class="tag tag-in">Origin, Freight, Insurance</span></td>
+              <td><span class="tag tag-add">EU Port (if buyer pays)</span></td>
+              <td>&mdash;</td>
+              <td><span class="tag tag-vat">Inland EU, Clearance</span></td>
+            </tr>
+            <tr>
+              <td><strong>CPT / CIP</strong></td>
+              <td><span class="tag tag-in">Origin, Freight (+ Ins. for CIP)</span></td>
+              <td><span class="tag tag-add">Insurance (CPT only)</span></td>
+              <td><span class="tag tag-ded">Inland EU (if inland delivery)</span></td>
+              <td><span class="tag tag-vat">Inland EU, Clearance</span></td>
+            </tr>
+            <tr>
+              <td><strong>DAP / DPU</strong></td>
+              <td><span class="tag tag-in">Up to Inland EU place</span></td>
+              <td>&mdash;</td>
+              <td><span class="tag tag-ded">Inland EU transport</span></td>
+              <td><span class="tag tag-vat">Inland EU, Clearance</span></td>
+            </tr>
+            <tr>
+              <td><strong>DDP</strong></td>
+              <td><span class="tag tag-in">All costs + Duties/Taxes</span></td>
+              <td>&mdash;</td>
+              <td><span class="tag tag-ded">Inland EU, Clearance, Duties in price</span></td>
+              <td><span class="tag tag-vat">Inland EU, Clearance</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="ex-grid">
+        <div class="ex-card">
+          <h3>Example 1: FOB China &rarr; Germany (19% VAT)</h3>
+          <p class="muted">Invoice: $10,000 USD &middot; Freight: $1,200 USD &middot; Insurance: $100 USD &middot; ROE: 1 EUR = 1.10 USD &middot; Duty: 4.5%</p>
+          <ul>
+            <li>Invoice in EUR: 10,000 / 1.10 = <strong>&euro;9,090.91</strong></li>
+            <li>Freight + Insurance added: 1,300 / 1.10 = <strong>+&euro;1,181.82</strong></li>
+            <li><strong>Customs Value (Duty Base): &euro;10,272.73</strong></li>
+            <li>Import Duty (4.5%): <strong>&euro;462.27</strong></li>
+            <li>VAT Base (&euro;10,272.73 + &euro;462.27): <strong>&euro;10,735.00</strong></li>
+            <li>Import VAT (19%): <strong>&euro;2,039.65</strong></li>
+            <li><strong>Total to Customs: &euro;2,501.92</strong></li>
+          </ul>
+        </div>
+        <div class="ex-card">
+          <h3>Example 2: DAP &rarr; Netherlands (21% VAT, PVA)</h3>
+          <p class="muted">Invoice: &euro;20,000 EUR &middot; Inland EU transport inside price: &euro;800 EUR &middot; Duty: 3.0% &middot; VAT: Postponed (Art. 23)</p>
+          <ul>
+            <li>Invoice in EUR: <strong>&euro;20,000.00</strong></li>
+            <li>Inland EU transport deducted (UCC Art. 72): <strong>&minus;&euro;800.00</strong></li>
+            <li><strong>Customs Value (Duty Base): &euro;19,200.00</strong></li>
+            <li>Import Duty (3.0%): <strong>&euro;576.00</strong></li>
+            <li>VAT Base (&euro;19,200 + &euro;576 + &euro;800 inland): <strong>&euro;20,576.00</strong></li>
+            <li>Import VAT (21%, deferred to VAT return): <strong>&euro;4,320.96</strong></li>
+            <li><strong>Payable to Customs Now: &euro;576.00</strong></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Multi-Item & CSV -->
+    <section class="card" id="multi-item">
+      <h2>4. Multi-Item Consignment &amp; CSV Import Template</h2>
+      <p>
+        When one shipment contains multiple products with different HS codes and duty rates, click <strong>Multi-Item</strong> in the top toolbar. Shared costs from the main calculator (freight, insurance, port handling, etc.) are apportioned proportionally across every product line under <strong>UCC Art. 71</strong>.
+      </p>
+      <ul>
+        <li><strong>Split shared costs:</strong> Toggle between <strong>By value</strong> (invoice share) and <strong>By weight</strong> (enter <em>Weight kg</em> on every line).</li>
+        <li><strong>Quick editing:</strong> Double-click any row to edit it in place without losing the line, then click <strong>Update Item</strong>.</li>
+        <li><strong>Sync back:</strong> Click <strong>Apply Totals to Calculator</strong> to transfer the combined invoice value, total weight, and weighted-average duty / ADD % back to the main worksheet.</li>
+      </ul>
+
+      <h3>CSV Import Format (6 Columns)</h3>
+      <p class="muted">Columns in order: <code>Description, HS Code, Invoice Value, Weight kg, Duty %, Anti-Dumping %</code>. If Duty % or Anti-Dumping % is left blank, the app looks up the HS code automatically. Both comma (<code>,</code>) and European semicolon (<code>;</code>) CSV files are supported.</p>
+
+      <pre id="csvSample">Description,HS Code,Invoice Value,Weight kg,Duty %,Anti-Dumping %
+Wooden Cabinet,94036090,3075.00,1619.4,0,0
+Wooden Bench,94016990,900.00,128.0,0,0
+Ceramic Kitchenware,69111000,4500.00,1420.5,12,17.9
+LED Desk Lamps,94052100,1985.00,450.0,3.7,0</pre>
+
+      <div class="csv-actions">
+        <button class="btn btn-primary" type="button" onclick="downloadCsv()">&#8595; Download Sample CSV</button>
+        <button class="btn" type="button" onclick="copyCsv()">Copy CSV</button>
+        <span id="copyMsg"></span>
+      </div>
+
+      <!-- Optional Screenshot: Upload images/multi-item.png to your repo to display automatically -->
+      <div class="shot-box" id="shot-multi" style="display:none;">
+        <img src="images/multi-item.png" alt="Multi-Item Consignment Allocation view"
+             onload="document.getElementById('shot-multi').style.display='block';"
+             onerror="document.getElementById('shot-multi').style.display='none';" />
+        <div class="shot-cap">Multi-Item Consignment Allocation — proportional cost splitting by value or weight with CSV import/export.</div>
+      </div>
+    </section>
+
+    <!-- 5. Built-in Compliance Tools -->
+    <section class="card" id="tools">
+      <h2>5. Built-In Compliance &amp; Productivity Tools</h2>
+      <div class="feat-grid">
+        <div class="feat">
+          <h3>ECB Live Customs Rates</h3>
+          <p>Fetches official ECB reference rates from the penultimate Wednesday of the previous month (Art. 146 IR 2015/2447).</p>
+        </div>
+        <div class="feat">
+          <h3>Live TARIC &amp; My HS List</h3>
+          <p>Looks up indicative third-country duty, anti-dumping, and preferential rates from TARIC, and saves your frequent codes locally.</p>
+        </div>
+        <div class="feat">
+          <h3>CBAM Screener</h3>
+          <p>Flags HS codes in EU Regulation 2023/956 Annex I (Iron &amp; Steel, Aluminium, Cement, Fertilisers, Hydrogen, Electricity).</p>
+        </div>
+        <div class="feat">
+          <h3>PVA Eligibility Helper</h3>
+          <p>Shows Member State Postponed VAT Accounting rules (e.g. NL Art. 23, FR CA3, DE Aufschubkonto) and upfront cash-flow savings.</p>
+        </div>
+        <div class="feat">
+          <h3>EU VIES VAT Checker</h3>
+          <p>Validates EU VAT format offline and checks live registration status, company name, and address via European Commission VIES.</p>
+        </div>
+        <div class="feat">
+          <h3>Target Price &amp; Saved Cases</h3>
+          <p>Reverse-solve the maximum supplier invoice price that fits your EU landed cost budget, and save/reload full shipment cases.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. FAQ & Support -->
+    <section class="card" id="faq">
+      <h2>6. Frequently Asked Questions &amp; Support</h2>
+
+      <h3>Where is my data stored?</h3>
+      <p>All settings, saved cases, and your custom HS list are stored locally in one JSON file inside <code>%LOCALAPPDATA%\Duty VAT Calculator - EU</code>. Use <strong>Settings &rarr; Data &rarr; Back up data</strong> before switching PCs.</p>
+
+      <h3>Why did a live TARIC lookup say "heading with child subheadings"?</h3>
+      <p>Some 6- or 8-digit HS codes have multiple 10-digit TARIC sub-items with different rates. Click <strong>TARIC &#8599;</strong> to inspect the exact 10-digit code, type the official rate, and click <strong>Save</strong> to store it in <em>My list</em>.</p>
+
+      <h3>Does the app work offline?</h3>
+      <p>Yes. All calculations, Incoterms rules, Multi-Item allocations, Cases, Target Price solver, starter HS list, and PDF/CSV exports work 100% offline. Internet is only needed for optional Live ECB, Live TARIC, and VIES VAT lookups.</p>
+
+      <div class="callout callout-warn">
+        <strong>Disclaimer:</strong> Calculations are indicative estimates based on EU customs and VAT legislation. Always verify final tariff classifications, anti-dumping exporter rates, and binding tariff information (BTI) in official EU TARIC or with your customs broker.
+      </div>
+
+      <h3>Contact &amp; Feedback</h3>
+      <p>
+        For bug reports, feature requests, or support, email <strong>Dark MysteriX</strong> at
+        <a href="mailto:darkmysterix@gmail.com" style="color:var(--accent);font-weight:600;text-decoration:none;">darkmysterix@gmail.com</a>.
+      </p>
+    </section>
+
+    <div class="footer">
+      &copy; 2026 Dark MysteriX &middot; Duty VAT Calculator - EU &middot;
+      <a href="privacy.html">Privacy Policy</a>
+    </div>
+  </div>
+
+  <script>
+    function downloadCsv() {
+      var csv = document.getElementById("csvSample").textContent.trim() + "\n";
+      var blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "Multi_Item_Template.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+    function copyCsv() {
+      var csv = document.getElementById("csvSample").textContent.trim();
+      navigator.clipboard.writeText(csv).then(function () {
+        var el = document.getElementById("copyMsg");
+        el.textContent = "Copied to clipboard!";
+        setTimeout(function () { el.textContent = ""; }, 2500);
+      });
+    }
+  </script>
+</body>
+</html>
